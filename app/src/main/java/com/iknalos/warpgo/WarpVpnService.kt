@@ -53,7 +53,7 @@ class WarpVpnService : VpnService() {
             if (Build.VERSION.SDK_INT >= 29) builder.setMetered(false)
 
             val pfd = builder.establish()
-                ?: throw IllegalStateException("VPN permission is missing. Tap Connect again.")
+                ?: throw IllegalStateException("缺少 VPN 权限，请再点一次「连接」。")
             val fd = pfd.detachFd().toLong() // the Go core owns and closes it from here
             if (mode.isMasque) {
                 Warpcore.startMasque(fd, account, mode.http2)

@@ -23,7 +23,7 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_marginTop="4dp"
-            android:text="Cloudflare WARP tunnel"
+            android:text="Cloudflare WARP 隧道"
             android:textSize="14sp"
             android:alpha="0.7" />
 
@@ -64,13 +64,13 @@
                     style="?attr/borderlessButtonStyle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Later" />
+                    android:text="稍后" />
 
                 <Button
                     android:id="@+id/updateNow"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="Update now" />
+                    android:text="立即更新" />
             </LinearLayout>
         </LinearLayout>
 
@@ -80,7 +80,7 @@
             android:layout_height="wrap_content"
             android:layout_marginTop="36dp"
             android:gravity="center"
-            android:text="Not connected"
+            android:text="未连接"
             android:textSize="18sp" />
 
         <TextView
@@ -105,14 +105,14 @@
             android:layout_width="match_parent"
             android:layout_height="64dp"
             android:layout_marginTop="28dp"
-            android:text="Connect"
+            android:text="连接"
             android:textSize="18sp" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="36dp"
-            android:text="Connection"
+            android:text="连接方式"
             android:textStyle="bold"
             android:textSize="16sp" />
 
@@ -120,7 +120,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:text="Auto tests each way of reaching Cloudflare, one at a time, and connects with the first one that really passes data. Some networks let only one of them through."
+            android:text="自动依次测试每种连接 Cloudflare 的方式，并用第一个真正能通数据的方式。有些网络只放行其中一种。"
             android:textSize="13sp"
             android:alpha="0.7" />
 
@@ -136,37 +136,37 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:checked="true"
-                android:text="Auto: test each, use one that works (recommended)" />
+                android:text="自动：逐个测试，用能通的那个（推荐）" />
 
             <RadioButton
                 android:id="@+id/port4500"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="WireGuard · port 4500" />
+                android:text="WireGuard · 端口 4500" />
 
             <RadioButton
                 android:id="@+id/port2408"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="WireGuard · port 2408 (WARP default)" />
+                android:text="WireGuard · 端口 2408（WARP 默认）" />
 
             <RadioButton
                 android:id="@+id/port500"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="WireGuard · port 500" />
+                android:text="WireGuard · 端口 500" />
 
             <RadioButton
                 android:id="@+id/masqueH3"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="MASQUE · HTTP/3 (looks like web traffic)" />
+                android:text="MASQUE · HTTP/3（看起来像网页流量）" />
 
             <RadioButton
                 android:id="@+id/masqueH2"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="MASQUE · HTTP/2 (for networks that block UDP)" />
+                android:text="MASQUE · HTTP/2（适合封锁 UDP 的网络）" />
             <RadioButton
                 android:id="@+id/node1921"
                 android:layout_width="match_parent"
@@ -227,20 +227,20 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:text="Test every option" />
+            android:text="测试所有选项" />
 
         <Button
             android:id="@+id/resetButton"
             style="?attr/borderlessButtonStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Reset WARP account" />
+            android:text="重置 WARP 账号" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:text="Switching options requires Disconnect then Connect again."
+            android:text="切换选项需要先断开，再重新连接。"
             android:textSize="12sp"
             android:alpha="0.6" />
 
@@ -264,7 +264,7 @@
                 style="?attr/borderlessButtonStyle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Log"
+                android:text="日志"
                 android:textSize="12sp" />
 
             <Button
@@ -272,7 +272,7 @@
                 style="?attr/borderlessButtonStyle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:text="Check for updates"
+                android:text="检查更新"
                 android:textSize="12sp" />
         </LinearLayout>
 

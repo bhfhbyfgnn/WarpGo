@@ -48,7 +48,7 @@ class MainActivity : AppCompatActivity() {
             val action = afterVpnPermission
             afterVpnPermission = null
             if (result.resultCode == RESULT_OK && action != null) action()
-            else setStatus("VPN permission denied", Tone.ERROR)
+            else setStatus("VPN 权限被拒绝", Tone.ERROR)
         }
 
     private val modeButtons by lazy {
@@ -82,10 +82,10 @@ class MainActivity : AppCompatActivity() {
         binding.testAllButton.setOnClickListener { if (!busy) runTests(connect = false) }
         binding.resetButton.setOnClickListener {
             if (WarpManager.stats().running) {
-                toast("Disconnect first")
+                toast("请先断开连接")
             } else {
                 WarpManager.resetRegistration(this)
-                setStatus("Accounts cleared. The next connect sets them up again.", Tone.IDLE)
+                setStatus("账号已清除，下次连接时会重新注册。", Tone.IDLE)
             }
         }
         binding.showLogButton.setOnClickListener { showLog() }
@@ -152,12 +152,12 @@ class MainActivity : AppCompatActivity() {
 
     private fun startTunnel(mode: Mode) {
         WarpManager.connect(this, mode)
-        setStatus("Connecting · ${mode.label}…", Tone.IDLE)
+        setStatus("连接中 · ${mode.label}…", Tone.IDLE)
     }
 
     /**
      * Tests the options one at a time. Auto (connect = true) stops at the first
-     * one that passes data and connects with it; "Test every option" runs them all.
+     * one that passes data and connects with it; "测试所有选项" runs them all.
      */
     private fun runTests(connect: Boolean) {
         lifecycleScope.launch {
@@ -175,7 +175,7 @@ class MainActivity : AppCompatActivity() {
             val lines = mutableListOf<String>()
             var winner: Mode? = null
             for (m in order) {
-                setStatus("Testing ${m.label}…", Tone.IDLE)
+                setStatus("测试中 ${m.label}…", Tone.IDLE)
                 showResults(lines + "…  ${m.label}")
                 val r = withContext(Dispatchers.IO) { WarpManager.probe(applicationContext, m) }
                 lines += if (r.ok) "✓  ${m.label} (${r.ms} ms)" else "✗  ${m.label}: ${r.detail}"
@@ -188,11 +188,11 @@ class MainActivity : AppCompatActivity() {
             setBusy(false)
             val found = winner
             if (found == null) {
-                setStatus("Nothing got through on this network", Tone.ERROR)
+                setStatus("当前网络下没有可用的连接方式", Tone.ERROR)
                 return@launch
             }
             WarpManager.remember(this@MainActivity, key, found)
-            if (connect) startTunnel(found) else setStatus("${found.label} works here", Tone.GOOD)
+            if (connect) startTunnel(found) else setStatus("${found.label} 可用", Tone.GOOD)
         }
     }
 
@@ -205,14 +205,14 @@ class MainActivity : AppCompatActivity() {
 
     private fun refreshState() {
         val s = WarpManager.stats()
-        binding.toggleButton.text = if (s.running) "Disconnect" else "Connect"
+        binding.toggleButton.text = if (s.running) "断开" else "连接"
         binding.statusDetail.visibility = if (s.running) View.VISIBLE else View.GONE
         if (busy) return
         if (!s.running) {
             val error = WarpManager.lastError
             when {
-                error != null -> setStatus("Failed: $error", Tone.ERROR)
-                wasRunning -> setStatus("Disconnected", Tone.IDLE)
+                error != null -> setStatus("失败：$error", Tone.ERROR)
+                wasRunning -> setStatus("已断开", Tone.IDLE)
             }
             wasRunning = false
             return
@@ -222,10 +222,10 @@ class MainActivity : AppCompatActivity() {
         binding.statusDetail.text = "↓ ${bytes(s.rx)}    ↑ ${bytes(s.tx)}"
         when {
             // rx counts what came back through the tunnel, so this is real data, not just "up".
-            s.rx > 0 -> setStatus("Connected ✓ · $label", Tone.GOOD)
+            s.rx > 0 -> setStatus("已连接 ✓ · $label", Tone.GOOD)
             s.seconds >= 10 && s.tx > 0 ->
-                setStatus("$label is up, but no data is coming back. Try Auto.", Tone.WARN)
-            else -> setStatus("Connecting · $label…", Tone.IDLE)
+                setStatus("$label 已建立，但没有数据返回。试试「自动」。", Tone.WARN)
+            else -> setStatus("连接中 · $label…", Tone.IDLE)
         }
     }
 
@@ -256,14 +256,14 @@ class MainActivity : AppCompatActivity() {
             setPadding(32, 16, 32, 16)
         }
         AlertDialog.Builder(this)
-            .setTitle("Engine log")
+            .setTitle("引擎日志")
             .setView(ScrollView(this).apply { addView(view) })
-            .setNeutralButton("Copy") { _, _ ->
+            .setNeutralButton("复制") { _, _ ->
                 getSystemService(ClipboardManager::class.java)
-                    .setPrimaryClip(ClipData.newPlainText("WarpGo log", log))
-                toast("Log copied")
+                    .setPrimaryClip(ClipData.newPlainText("WarpGo 日志", log))
+                toast("日志已复制")
             }
-            .setPositiveButton("Close", null)
+            .setPositiveButton("关闭", null)
             .show()
     }
 
@@ -274,18 +274,18 @@ class MainActivity : AppCompatActivity() {
             val info = try {
                 withContext(Dispatchers.IO) { Updater.check() }
             } catch (e: IOException) {
-                if (manual) toast("Couldn't check for updates: ${e.message}")
+                if (manual) toast("检查更新失败：${e.message}")
                 return@launch
             }
             if (info != null && info.build > Updater.installedBuild(this@MainActivity)) {
                 available = info
                 binding.updateText.text = buildString {
-                    append("WarpGo ${info.version} is available.")
+                    append("WarpGo ${info.version} 可用。")
                     if (info.notes.isNotBlank()) append("\n${info.notes}")
                 }
                 binding.updateBanner.visibility = View.VISIBLE
             } else if (manual) {
-                toast("WarpGo is up to date")
+                toast("WarpGo 已是最新版本")
             }
         }
     }
@@ -309,11 +309,11 @@ class MainActivity : AppCompatActivity() {
                     Updater.install(this@MainActivity, apk)
                 } else {
                     pendingApk = apk
-                    toast("Allow WarpGo to install updates, then come back")
+                    toast("请允许 WarpGo 安装更新，然后返回")
                     Updater.openInstallPermission(this@MainActivity)
                 }
             } catch (e: IOException) {
-                binding.updateText.text = "Update failed: ${e.message}"
+                binding.updateText.text = "更新失败：${e.message}"
             } finally {
                 binding.updateNow.isEnabled = true
                 binding.updateProgress.visibility = View.GONE

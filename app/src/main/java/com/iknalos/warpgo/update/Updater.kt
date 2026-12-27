@@ -44,7 +44,7 @@ object Updater {
         try {
             val code = conn.responseCode
             if (code == 404) return null
-            if (code != 200) throw IOException("GitHub answered HTTP $code")
+            if (code != 200) throw IOException("GitHub 返回 HTTP $code")
             val o = JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
             return UpdateInfo(
                 build = o.getLong("build"),
@@ -61,12 +61,12 @@ object Updater {
     /** Blocking. Downloads to cache/updates/update.apk and refuses a file whose SHA-256 doesn't match. */
     @Throws(IOException::class)
     fun download(context: Context, info: UpdateInfo, onProgress: (Float) -> Unit): File {
-        if (!info.apk.startsWith(APK_PREFIX)) throw IOException("Refusing an update from outside $REPO")
+        if (!info.apk.startsWith(APK_PREFIX)) throw IOException("拒绝来自 $REPO 之外的更新")
         val dir = File(context.cacheDir, "updates").apply { mkdirs() }
         val out = File(dir, "update.apk")
         val conn = open(info.apk)
         try {
-            if (conn.responseCode != 200) throw IOException("Download failed: HTTP ${conn.responseCode}")
+            if (conn.responseCode != 200) throw IOException("下载失败：HTTP ${conn.responseCode}")
             val total = conn.contentLengthLong
             val digest = MessageDigest.getInstance("SHA-256")
             conn.inputStream.use { inp ->
@@ -91,7 +91,7 @@ object Updater {
             val sha = digest.digest().joinToString("") { "%02x".format(it) }
             if (sha != info.sha256) {
                 out.delete()
-                throw IOException("The download was damaged (checksum mismatch). Try again.")
+                throw IOException("下载文件已损坏（校验不匹配），请重试。")
             }
             onProgress(1f)
             return out
