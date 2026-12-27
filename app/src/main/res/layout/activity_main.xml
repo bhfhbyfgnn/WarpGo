@@ -167,6 +167,46 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:text="MASQUE · HTTP/2 (for networks that block UDP)" />
+            <RadioButton
+                android:id="@+id/node1921"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="节点 162.159.192.1" />
+            <RadioButton
+                android:id="@+id/node1931"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="节点 162.159.193.1" />
+            <RadioButton
+                android:id="@+id/node1951"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="节点 162.159.195.1" />
+            <RadioButton
+                android:id="@+id/node2041"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="节点 162.159.204.1" />
+            <RadioButton
+                android:id="@+id/node961"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="节点 188.114.96.1" />
+            <RadioButton
+                android:id="@+id/node971"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="节点 188.114.97.1" />
+            <RadioButton
+                android:id="@+id/node981"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="节点 188.114.98.1" />
+            <RadioButton
+                android:id="@+id/node991"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="节点 188.114.99.1" />
         </RadioGroup>
 
         <TextView

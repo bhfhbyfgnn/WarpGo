@@ -172,7 +172,7 @@ func newWgDevice(t tun.Device, acct *WgAccount, port int, label string) (*device
 		return nil, fmt.Errorf("WireGuard private key: %w", err)
 	}
 	peer, _ := keyHex(wgPeerKey)
-	endpoint := wgEndpoint(port)
+	endpoint := wgEndpoint(acct, port)
 	logger := &device.Logger{
 		Verbosef: func(format string, args ...any) {
 			if strings.Contains(format, "handshake initiation") || strings.Contains(format, "handshake response") || strings.Contains(format, "Handshake did not complete") {
@@ -204,7 +204,10 @@ func newWgDevice(t tun.Device, acct *WgAccount, port int, label string) (*device
 
 // wgEndpoint resolves engage.cloudflareclient.com (IPv4) and falls back to its
 // well-known address if DNS is slow or blocked.
-func wgEndpoint(port int) string {
+func wgEndpoint(acct *WgAccount, port int) string {
+	if acct != nil && acct.Endpoint != "" {
+		return net.JoinHostPort(acct.Endpoint, fmt.Sprint(port))
+	}
 	ctx, cancel := context.WithTimeout(context.Background(), 3*time.Second)
 	defer cancel()
 	ip := wgFallback

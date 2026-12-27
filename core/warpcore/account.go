@@ -53,6 +53,7 @@ type WgAccount struct {
 	PrivateKey string `json:"private_key"` // base64 curve25519
 	AddressV4  string `json:"address_v4,omitempty"`
 	AddressV6  string `json:"address_v6,omitempty"`
+	Endpoint   string `json:"endpoint,omitempty"` // optional endpoint IP override
 }
 
 // MasqueAccount mirrors usque's config.json, minus the API id/token that the

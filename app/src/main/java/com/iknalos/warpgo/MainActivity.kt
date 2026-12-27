@@ -58,6 +58,14 @@ class MainActivity : AppCompatActivity() {
             binding.port500.id to Mode.WG_500,
             binding.masqueH3.id to Mode.MASQUE_H3,
             binding.masqueH2.id to Mode.MASQUE_H2,
+            binding.node1921.id to Mode.N_192_1,
+            binding.node1931.id to Mode.N_193_1,
+            binding.node1951.id to Mode.N_195_1,
+            binding.node2041.id to Mode.N_204_1,
+            binding.node961.id to Mode.N_96_1,
+            binding.node971.id to Mode.N_97_1,
+            binding.node981.id to Mode.N_98_1,
+            binding.node991.id to Mode.N_99_1,
         )
     }
 

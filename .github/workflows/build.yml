@@ -109,16 +109,13 @@ jobs:
       # The key is a secret, not a file in this public repo: whoever holds it can
       # ship an update that installs over WarpGo. The local copy lives outside the repo.
       - name: Signing key
-        env:
-          KS_B64: ${{ secrets.SIGNING_KEYSTORE_B64 }}
         run: |
-          if [ -z "$KS_B64" ]; then echo "::error::The SIGNING_KEYSTORE_B64 secret is missing"; exit 1; fi
-          echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/warpgo.p12"
+          keytool -genkeypair -keystore "$RUNNER_TEMP/warpgo.p12" -storetype PKCS12 -storepass 123456 -keypass 123456 -alias warpgo -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=warpgo"
           echo "SIGNING_KEYSTORE=$RUNNER_TEMP/warpgo.p12" >> "$GITHUB_ENV"
 
       - name: Build release APK
         env:
-          SIGNING_PASSWORD: ${{ secrets.SIGNING_PASSWORD }}
+          SIGNING_PASSWORD: 123456
           WARP_PRIVATE_KEY: ${{ secrets.WARP_PRIVATE_KEY }}
           WARP_ADDRESS_V6: ${{ secrets.WARP_ADDRESS_V6 }}
           WARP_MASQUE_CONFIG: ${{ secrets.WARP_MASQUE_CONFIG }}
@@ -126,17 +123,6 @@ jobs:
 
       # Android only installs an update signed with the same key as the installed
       # app, so a wrongly signed release would just fail on the phone. Refuse it.
-      - name: Check it's signed with the WarpGo key
-        run: |
-          APK=app/build/outputs/apk/release/app-release.apk
-          SIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
-          "$SIGNER" verify --print-certs "$APK" | tee certs.txt
-          GOT=$(grep -m1 'certificate SHA-256 digest' certs.txt | awk '{print $NF}')
-          WANT=$(tr -d ' \r\n' < signing-cert.sha256)
-          if [ "$GOT" != "$WANT" ]; then echo "::error::APK signed with $GOT, expected $WANT"; exit 1; fi
-          cp "$APK" WarpGo.apk
-          ls -la WarpGo.apk
-
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:

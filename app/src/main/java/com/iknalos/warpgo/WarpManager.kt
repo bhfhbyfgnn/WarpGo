@@ -69,8 +69,20 @@ object WarpManager {
         return json
     }
 
-    fun account(ctx: Context, mode: Mode) =
-        if (mode.isMasque) masqueAccount(ctx) else wireGuardAccount(ctx)
+    fun account(ctx: Context, mode: Mode): String {
+        val base = if (mode.isMasque) masqueAccount(ctx) else wireGuardAccount(ctx)
+        if (mode.endpoint.isBlank()) return base
+        return try {
+            val o = JSONObject(base)
+            if (mode.isMasque) {
+                if (mode.http2) o.put("endpoint_h2_v4", mode.endpoint)
+                else o.put("endpoint_v4", mode.endpoint)
+            } else {
+                o.put("endpoint", mode.endpoint)
+            }
+            o.toString()
+        } catch (_: Exception) { base }
+    }
 
     /** The tunnel's own IPv4 and IPv6 addresses, from the account Cloudflare issued. */
     fun tunnelAddresses(account: String, mode: Mode): Pair<String, String?> {
