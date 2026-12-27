@@ -75,6 +75,14 @@ class MainActivity : AppCompatActivity() {
             binding.node971.id to Mode.N_97_1,
             binding.node981.id to Mode.N_98_1,
             binding.node991.id to Mode.N_99_1,
+            binding.node1921p.id to Mode.N_192_1_P,
+            binding.node1931p.id to Mode.N_193_1_P,
+            binding.node1951p.id to Mode.N_195_1_P,
+            binding.node2041p.id to Mode.N_204_1_P,
+            binding.node961p.id to Mode.N_96_1_P,
+            binding.node971p.id to Mode.N_97_1_P,
+            binding.node981p.id to Mode.N_98_1_P,
+            binding.node991p.id to Mode.N_99_1_P,
         )
     }
 

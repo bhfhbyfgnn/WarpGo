@@ -1,7 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <style name="Theme.WarpGo" parent="Theme.Material3.DayNight.NoActionBar">
-        <item name="colorPrimary">@color/warp_orange</item>
-        <item name="colorPrimaryContainer">@color/warp_orange</item>
+        <item name="colorPrimary">#2A6BFF</item>
+        <item name="colorPrimaryContainer">#2A6BFF</item>
+        <item name="android:statusBarColor">#061B4F</item>
+        <item name="android:navigationBarColor">#061B4F</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowBackground">@drawable/bg_main</item>
     </style>
 </resources>

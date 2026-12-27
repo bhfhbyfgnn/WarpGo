@@ -2,37 +2,83 @@
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
+    android:background="@drawable/bg_main"
     android:fillViewport="true">
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:orientation="vertical"
-        android:gravity="center_horizontal"
-        android:padding="24dp">
+        android:paddingLeft="18dp"
+        android:paddingRight="18dp"
+        android:paddingTop="26dp"
+        android:paddingBottom="28dp">
 
         <TextView
-            android:layout_width="wrap_content"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="@string/app_name"
-            android:textSize="32sp"
+            android:gravity="center"
+            android:text="WarpGo"
+            android:textColor="#FFFFFF"
+            android:textSize="26sp"
             android:textStyle="bold" />
 
         <TextView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:layout_marginTop="2dp"
+            android:text="Cloudflare WARP 隧道"
+            android:textColor="#CCFFFFFF"
+            android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/statusText"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:layout_marginTop="14dp"
+            android:text="未连接"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp" />
+
+        <Button
+            android:id="@+id/toggleButton"
+            android:layout_width="180dp"
+            android:layout_height="180dp"
+            android:layout_gravity="center"
+            android:layout_marginTop="18dp"
+            android:background="@drawable/power_btn"
+            android:stateListAnimator="@null"
+            android:text="连接"
+            android:textColor="#FFFFFF"
+            android:textSize="24sp"
+            android:textStyle="bold" />
+
+        <ProgressBar
+            android:id="@+id/progress"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:text="Cloudflare WARP 隧道"
-            android:textSize="14sp"
-            android:alpha="0.7" />
+            android:layout_gravity="center"
+            android:layout_marginTop="10dp"
+            android:visibility="gone" />
+
+        <TextView
+            android:id="@+id/statusDetail"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:layout_marginTop="10dp"
+            android:textColor="#CCFFFFFF"
+            android:textSize="13sp"
+            android:visibility="gone" />
 
         <LinearLayout
             android:id="@+id/updateBanner"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="20dp"
-            android:background="@drawable/banner_bg"
+            android:layout_marginTop="16dp"
+            android:background="@drawable/card_bg"
             android:orientation="vertical"
             android:padding="14dp"
             android:visibility="gone">
@@ -41,11 +87,12 @@
                 android:id="@+id/updateText"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:textSize="15sp" />
+                android:textColor="#FFFFFF"
+                android:textSize="14sp" />
 
             <ProgressBar
                 android:id="@+id/updateProgress"
-                style="?android:attr/progressBarStyleHorizontal"
+                style="?android:progressBarStyleHorizontal"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="8dp"
@@ -55,158 +102,206 @@
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="6dp"
                 android:gravity="end"
                 android:orientation="horizontal">
 
                 <Button
                     android:id="@+id/updateLater"
-                    style="?attr/borderlessButtonStyle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="稍后" />
+                    android:text="稍后"
+                    android:textColor="#FFFFFF" />
 
                 <Button
                     android:id="@+id/updateNow"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:text="立即更新" />
+                    android:text="立即更新"
+                    android:textColor="#FFFFFF" />
             </LinearLayout>
         </LinearLayout>
 
         <TextView
-            android:id="@+id/statusText"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="36dp"
-            android:gravity="center"
-            android:text="未连接"
-            android:textSize="18sp" />
-
-        <TextView
-            android:id="@+id/statusDetail"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:gravity="center"
-            android:textSize="13sp"
-            android:alpha="0.7"
-            android:visibility="gone" />
-
-        <ProgressBar
-            android:id="@+id/progress"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:visibility="gone" />
-
-        <Button
-            android:id="@+id/toggleButton"
-            android:layout_width="match_parent"
-            android:layout_height="64dp"
-            android:layout_marginTop="28dp"
-            android:text="连接"
-            android:textSize="18sp" />
-
-        <TextView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="36dp"
-            android:text="连接方式"
-            android:textStyle="bold"
-            android:textSize="16sp" />
+            android:layout_marginTop="18dp"
+            android:text="连接方式 / 节点"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp"
+            android:textStyle="bold" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="2dp"
-            android:text="自动依次测试每种连接 Cloudflare 的方式，并用第一个真正能通数据的方式。有些网络只放行其中一种。"
-            android:textSize="13sp"
-            android:alpha="0.7" />
+            android:text="自动依次测试每种方式，用第一个真正能通数据的方式。"
+            android:textColor="#B3FFFFFF"
+            android:textSize="12sp" />
 
         <RadioGroup
             android:id="@+id/portGroup"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="8dp"
-            android:orientation="vertical">
+            android:background="@drawable/card_bg"
+            android:orientation="vertical"
+            android:padding="8dp">
 
             <RadioButton
                 android:id="@+id/modeAuto"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:checked="true"
-                android:text="自动：逐个测试，用能通的那个（推荐）" />
-
+                android:text="自动：逐个测试，用能通的那个（推荐）"
+                android:textColor="#FFFFFF"
+                android:buttonTint="#FFFFFF" />
             <RadioButton
                 android:id="@+id/port4500"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="WireGuard · 端口 4500" />
-
+                android:text="WireGuard · 端口 4500"
+                android:textColor="#FFFFFF"
+                android:buttonTint="#FFFFFF" />
             <RadioButton
                 android:id="@+id/port2408"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="WireGuard · 端口 2408（WARP 默认）" />
-
+                android:text="WireGuard · 端口 2408（WARP 默认）"
+                android:textColor="#FFFFFF"
+                android:buttonTint="#FFFFFF" />
             <RadioButton
                 android:id="@+id/port500"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="WireGuard · 端口 500" />
-
+                android:text="WireGuard · 端口 500"
+                android:textColor="#FFFFFF"
+                android:buttonTint="#FFFFFF" />
             <RadioButton
                 android:id="@+id/masqueH3"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="MASQUE · HTTP/3（看起来像网页流量）" />
-
+                android:text="MASQUE · HTTP/3"
+                android:textColor="#FFFFFF"
+                android:buttonTint="#FFFFFF" />
             <RadioButton
                 android:id="@+id/masqueH2"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="MASQUE · HTTP/2（适合封锁 UDP 的网络）" />
+                android:text="MASQUE · HTTP/2"
+                android:textColor="#FFFFFF"
+                android:buttonTint="#FFFFFF" />
             <RadioButton
                 android:id="@+id/node1921"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="节点 162.159.192.1" />
+                android:text="节点 162.159.192.1"
+                android:textColor="#FFFFFF"
+                android:buttonTint="#FFFFFF" />
             <RadioButton
                 android:id="@+id/node1931"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="节点 162.159.193.1" />
+                android:text="节点 162.159.193.1"
+                android:textColor="#FFFFFF"
+                android:buttonTint="#FFFFFF" />
             <RadioButton
                 android:id="@+id/node1951"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="节点 162.159.195.1" />
+                android:text="节点 162.159.195.1"
+                android:textColor="#FFFFFF"
+                android:buttonTint="#FFFFFF" />
             <RadioButton
                 android:id="@+id/node2041"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="节点 162.159.204.1" />
+                android:text="节点 162.159.204.1"
+                android:textColor="#FFFFFF"
+                android:buttonTint="#FFFFFF" />
             <RadioButton
                 android:id="@+id/node961"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="节点 188.114.96.1" />
+                android:text="节点 188.114.96.1"
+                android:textColor="#FFFFFF"
+                android:buttonTint="#FFFFFF" />
             <RadioButton
                 android:id="@+id/node971"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="节点 188.114.97.1" />
+                android:text="节点 188.114.97.1"
+                android:textColor="#FFFFFF"
+                android:buttonTint="#FFFFFF" />
             <RadioButton
                 android:id="@+id/node981"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="节点 188.114.98.1" />
+                android:text="节点 188.114.98.1"
+                android:textColor="#FFFFFF"
+                android:buttonTint="#FFFFFF" />
             <RadioButton
                 android:id="@+id/node991"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="节点 188.114.99.1" />
+                android:text="节点 188.114.99.1"
+                android:textColor="#FFFFFF"
+                android:buttonTint="#FFFFFF" />
+            <RadioButton
+                android:id="@+id/node1921p"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="节点 162.159.192.1 : 1701"
+                android:textColor="#FFFFFF"
+                android:buttonTint="#FFFFFF" />
+            <RadioButton
+                android:id="@+id/node1931p"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="节点 162.159.193.1 : 1701"
+                android:textColor="#FFFFFF"
+                android:buttonTint="#FFFFFF" />
+            <RadioButton
+                android:id="@+id/node1951p"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="节点 162.159.195.1 : 1701"
+                android:textColor="#FFFFFF"
+                android:buttonTint="#FFFFFF" />
+            <RadioButton
+                android:id="@+id/node2041p"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="节点 162.159.204.1 : 1701"
+                android:textColor="#FFFFFF"
+                android:buttonTint="#FFFFFF" />
+            <RadioButton
+                android:id="@+id/node961p"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="节点 188.114.96.1 : 1701"
+                android:textColor="#FFFFFF"
+                android:buttonTint="#FFFFFF" />
+            <RadioButton
+                android:id="@+id/node971p"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="节点 188.114.97.1 : 1701"
+                android:textColor="#FFFFFF"
+                android:buttonTint="#FFFFFF" />
+            <RadioButton
+                android:id="@+id/node981p"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="节点 188.114.98.1 : 1701"
+                android:textColor="#FFFFFF"
+                android:buttonTint="#FFFFFF" />
+            <RadioButton
+                android:id="@+id/node991p"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:text="节点 188.114.99.1 : 1701"
+                android:textColor="#FFFFFF"
+                android:buttonTint="#FFFFFF" />
+
         </RadioGroup>
 
         <TextView
@@ -214,47 +309,57 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginTop="12dp"
-            android:background="@drawable/banner_bg"
+            android:background="@drawable/card_bg"
             android:lineSpacingExtra="4dp"
             android:padding="12dp"
+            android:textColor="#FFFFFF"
             android:textIsSelectable="true"
             android:textSize="13sp"
             android:visibility="gone" />
 
         <Button
             android:id="@+id/testAllButton"
-            style="?attr/borderlessButtonStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            android:text="测试所有选项" />
+            android:layout_marginTop="16dp"
+            android:background="@drawable/btn_bg"
+            android:text="测速 / 测试所有节点"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp" />
 
         <Button
             android:id="@+id/manageNodesButton"
-            style="?attr/borderlessButtonStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="节点管理" />
+            android:layout_marginTop="10dp"
+            android:background="@drawable/btn_bg"
+            android:text="节点管理（添加 / 编辑 / 删除 / 导入）"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp" />
 
         <Button
             android:id="@+id/resetButton"
-            style="?attr/borderlessButtonStyle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="重置 WARP 账号" />
+            android:layout_marginTop="10dp"
+            android:background="@drawable/btn_bg"
+            android:text="重置 WARP 账号"
+            android:textColor="#FFFFFF"
+            android:textSize="16sp" />
 
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="8dp"
-            android:text="切换选项需要先断开，再重新连接。"
-            android:textSize="12sp"
-            android:alpha="0.6" />
+            android:layout_marginTop="10dp"
+            android:alpha="0.75"
+            android:text="切换节点需要先断开，再重新连接。"
+            android:textColor="#FFFFFF"
+            android:textSize="12sp" />
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
+            android:layout_marginTop="18dp"
             android:gravity="center_vertical"
             android:orientation="horizontal">
 
@@ -263,25 +368,25 @@
                 android:layout_width="0dp"
                 android:layout_height="wrap_content"
                 android:layout_weight="1"
-                android:textSize="12sp"
-                android:alpha="0.6" />
+                android:alpha="0.75"
+                android:textColor="#FFFFFF"
+                android:textSize="12sp" />
 
             <Button
                 android:id="@+id/showLogButton"
-                style="?attr/borderlessButtonStyle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="日志"
-                android:textSize="12sp" />
+                android:textColor="#FFFFFF"
+                android:textSize="13sp" />
 
             <Button
                 android:id="@+id/checkUpdatesButton"
-                style="?attr/borderlessButtonStyle"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="检查更新"
-                android:textSize="12sp" />
+                android:textColor="#FFFFFF"
+                android:textSize="13sp" />
         </LinearLayout>
-
     </LinearLayout>
 </ScrollView>

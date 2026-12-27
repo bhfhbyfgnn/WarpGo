@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="warp_orange">#F6821F</color>
-    <color name="ic_launcher_background">#F6821F</color>
+    <color name="warp_orange">#2A6BFF</color>
+    <color name="ic_launcher_background">#1E5BE0</color>
 </resources>
