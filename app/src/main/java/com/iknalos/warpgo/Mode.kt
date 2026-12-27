@@ -22,10 +22,16 @@ enum class Mode(
     N_98_1("node-98-1", "节点 188.114.98.1", wgPort = 2408, endpoint = "188.114.98.1"),
     N_99_1("node-99-1", "节点 188.114.99.1", wgPort = 2408, endpoint = "188.114.99.1"),
 
+    CUSTOM_2408("custom-2408", "自定义节点", wgPort = 2408),
+    CUSTOM_4500("custom-4500", "自定义节点", wgPort = 4500),
+    CUSTOM_500("custom-500", "自定义节点", wgPort = 500),
+    CUSTOM_1701("custom-1701", "自定义节点", wgPort = 1701),
+
     MASQUE_H3("masque-h3", "MASQUE · HTTP/3"),
     MASQUE_H2("masque-h2", "MASQUE · HTTP/2", http2 = true);
 
     val isMasque get() = wgPort == 0
+    val isCustom get() = id.startsWith("custom-")
 
     companion object {
         fun fromId(id: String?): Mode? = entries.firstOrNull { it.id == id }

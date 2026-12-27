@@ -230,6 +230,13 @@
             android:text="测试所有选项" />
 
         <Button
+            android:id="@+id/manageNodesButton"
+            style="?attr/borderlessButtonStyle"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:text="节点管理" />
+
+        <Button
             android:id="@+id/resetButton"
             style="?attr/borderlessButtonStyle"
             android:layout_width="match_parent"

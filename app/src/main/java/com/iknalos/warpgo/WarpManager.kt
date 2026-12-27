@@ -69,16 +69,53 @@ object WarpManager {
         return json
     }
 
+    data class CustomNode(val name: String, val host: String, val port: Int)
+
+    private const val K_CUSTOM = "custom_nodes"
+    private const val K_CUSTOM_HOST = "custom_host"
+
+    fun customNodes(ctx: Context): List<CustomNode> {
+        val raw = prefs(ctx).getString(K_CUSTOM, null) ?: return emptyList()
+        return try {
+            val a = org.json.JSONArray(raw)
+            (0 until a.length()).map { i ->
+                val o = a.getJSONObject(i)
+                CustomNode(o.optString("name"), o.optString("host"), o.optInt("port", 2408))
+            }
+        } catch (_: Exception) { emptyList() }
+    }
+
+    fun saveCustomNodes(ctx: Context, nodes: List<CustomNode>) {
+        val a = org.json.JSONArray()
+        for (n in nodes) a.put(JSONObject().put("name", n.name).put("host", n.host).put("port", n.port))
+        prefs(ctx).edit().putString(K_CUSTOM, a.toString()).apply()
+    }
+
+    fun customHost(ctx: Context): String = prefs(ctx).getString(K_CUSTOM_HOST, "") ?: ""
+
+    fun setCustomHost(ctx: Context, host: String) {
+        prefs(ctx).edit().putString(K_CUSTOM_HOST, host).apply()
+    }
+
+    fun customModeForPort(port: Int): Mode? = when (port) {
+        2408 -> Mode.CUSTOM_2408
+        4500 -> Mode.CUSTOM_4500
+        500 -> Mode.CUSTOM_500
+        1701 -> Mode.CUSTOM_1701
+        else -> null
+    }
+
     fun account(ctx: Context, mode: Mode): String {
         val base = if (mode.isMasque) masqueAccount(ctx) else wireGuardAccount(ctx)
-        if (mode.endpoint.isBlank()) return base
+        val endpoint = if (mode.isCustom) customHost(ctx) else mode.endpoint
+        if (endpoint.isBlank()) return base
         return try {
             val o = JSONObject(base)
             if (mode.isMasque) {
-                if (mode.http2) o.put("endpoint_h2_v4", mode.endpoint)
-                else o.put("endpoint_v4", mode.endpoint)
+                if (mode.http2) o.put("endpoint_h2_v4", endpoint)
+                else o.put("endpoint_v4", endpoint)
             } else {
-                o.put("endpoint", mode.endpoint)
+                o.put("endpoint", endpoint)
             }
             o.toString()
         } catch (_: Exception) { base }

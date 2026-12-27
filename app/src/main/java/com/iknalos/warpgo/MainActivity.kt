@@ -5,6 +5,11 @@ import android.content.ClipboardManager
 import android.graphics.Typeface
 import android.net.VpnService
 import android.os.Bundle
+import android.text.InputType
+import android.widget.EditText
+import android.widget.LinearLayout
+import android.widget.RadioButton
+import android.widget.RadioGroup
 import android.view.View
 import android.widget.ScrollView
 import android.widget.TextView
@@ -42,6 +47,10 @@ class MainActivity : AppCompatActivity() {
     private var available: UpdateInfo? = null
     private var pendingApk: File? = null
     private val ui by lazy { getSharedPreferences("ui", MODE_PRIVATE) }
+    private val customButtons = mutableMapOf<Int, WarpManager.CustomNode>()
+    private val customViews = mutableListOf<View>()
+    private var lastLatencyMs: Long? = null
+    private var lastLatencyMode: Mode? = null
 
     private val vpnPermission =
         registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
@@ -74,12 +83,15 @@ class MainActivity : AppCompatActivity() {
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
 
+        rebuildCustomNodes()
         restoreSelection()
-        binding.portGroup.setOnCheckedChangeListener { _, _ ->
+        binding.portGroup.setOnCheckedChangeListener { _, checkedId ->
+            customButtons[checkedId]?.let { WarpManager.setCustomHost(this, it.host) }
             ui.edit().putString("mode", selectedMode()?.id ?: "auto").apply()
         }
         binding.toggleButton.setOnClickListener { onToggle() }
         binding.testAllButton.setOnClickListener { if (!busy) runTests(connect = false) }
+        binding.manageNodesButton.setOnClickListener { showNodeManager() }
         binding.resetButton.setOnClickListener {
             if (WarpManager.stats().running) {
                 toast("请先断开连接")
@@ -120,10 +132,21 @@ class MainActivity : AppCompatActivity() {
     }
 
     /** The chosen option, or null for Auto. */
-    private fun selectedMode(): Mode? = modeButtons[binding.portGroup.checkedRadioButtonId]
+    private fun selectedMode(): Mode? {
+        val id = binding.portGroup.checkedRadioButtonId
+        customButtons[id]?.let { n -> return WarpManager.customModeForPort(n.port) }
+        return modeButtons[id]
+    }
 
     private fun restoreSelection() {
         val saved = Mode.fromId(ui.getString("mode", "auto"))
+        if (saved != null && saved.isCustom) {
+            val host = WarpManager.customHost(this)
+            val b = customButtons.entries.firstOrNull {
+                WarpManager.customModeForPort(it.value.port) == saved && it.value.host == host
+            }?.key
+            if (b != null) { binding.portGroup.check(b); return }
+        }
         val button = modeButtons.entries.firstOrNull { it.value == saved }?.key ?: binding.modeAuto.id
         binding.portGroup.check(button)
     }
@@ -151,6 +174,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun startTunnel(mode: Mode) {
+        if (lastLatencyMode != mode) { lastLatencyMode = null; lastLatencyMs = null }
         WarpManager.connect(this, mode)
         setStatus("连接中 · ${mode.label}…", Tone.IDLE)
     }
@@ -167,10 +191,12 @@ class MainActivity : AppCompatActivity() {
                 withContext(Dispatchers.IO) { waitUntilStopped() }
             }
             val key = WarpManager.networkKey(this@MainActivity)
+            val customPorts = WarpManager.customNodes(this@MainActivity)
+                .mapNotNull { WarpManager.customModeForPort(it.port) }.toSet()
             val order = if (connect) {
                 Mode.autoOrder(WarpManager.remembered(this@MainActivity, key))
             } else {
-                Mode.entries.toList()
+                Mode.entries.filter { !it.isCustom || it in customPorts }
             }
             val lines = mutableListOf<String>()
             var winner: Mode? = null
@@ -182,6 +208,8 @@ class MainActivity : AppCompatActivity() {
                 showResults(lines)
                 if (r.ok && winner == null) {
                     winner = m
+                    lastLatencyMode = m
+                    lastLatencyMs = r.ms
                     if (connect) break
                 }
             }
@@ -194,6 +222,125 @@ class MainActivity : AppCompatActivity() {
             WarpManager.remember(this@MainActivity, key, found)
             if (connect) startTunnel(found) else setStatus("${found.label} 可用", Tone.GOOD)
         }
+    }
+
+
+    // ---- custom nodes ---------------------------------------------------------
+
+    private fun rebuildCustomNodes() {
+        for (v in customViews) binding.portGroup.removeView(v)
+        customViews.clear()
+        customButtons.clear()
+        for (n in WarpManager.customNodes(this)) {
+            if (WarpManager.customModeForPort(n.port) == null) continue
+            val rb = RadioButton(this)
+            rb.id = View.generateViewId()
+            rb.text = "${n.name} · ${n.host}:${n.port}"
+            rb.layoutParams = RadioGroup.LayoutParams(
+                RadioGroup.LayoutParams.MATCH_PARENT,
+                RadioGroup.LayoutParams.WRAP_CONTENT,
+            )
+            binding.portGroup.addView(rb)
+            customViews.add(rb)
+            customButtons[rb.id] = n
+        }
+    }
+
+    private fun showNodeManager() {
+        val nodes = WarpManager.customNodes(this).toMutableList()
+        val labels = nodes.map { "${it.name} · ${it.host}:${it.port}" } + "＋ 添加节点" + "导入 WireGuard 配置"
+        AlertDialog.Builder(this)
+            .setTitle("节点管理")
+            .setItems(labels.toTypedArray()) { _, which ->
+                when {
+                    which == nodes.size -> showNodeEditor(null)
+                    which == nodes.size + 1 -> showImportDialog()
+                    else -> AlertDialog.Builder(this).setTitle(labels[which])
+                        .setItems(arrayOf("编辑", "删除")) { _, op ->
+                            if (op == 0) {
+                                showNodeEditor(which)
+                            } else {
+                                nodes.removeAt(which)
+                                WarpManager.saveCustomNodes(this, nodes)
+                                rebuildCustomNodes()
+                                restoreSelection()
+                                toast("已删除")
+                            }
+                        }.show()
+                }
+            }
+            .setNegativeButton("关闭", null)
+            .show()
+    }
+
+    private fun showNodeEditor(index: Int?) {
+        val nodes = WarpManager.customNodes(this).toMutableList()
+        val n = index?.let { nodes.getOrNull(it) }
+        val ll = LinearLayout(this)
+        ll.orientation = LinearLayout.VERTICAL
+        fun field(hint: String, value: String, type: Int): EditText {
+            val e = EditText(this)
+            e.hint = hint
+            e.setText(value)
+            e.inputType = type
+            ll.addView(e)
+            return e
+        }
+        val nameE = field("名称", n?.name ?: "", InputType.TYPE_CLASS_TEXT)
+        val hostE = field("服务器 IP（如 162.159.192.1）", n?.host ?: "", InputType.TYPE_CLASS_TEXT)
+        val portE = field("端口（2408/1701/500/4500）", (n?.port ?: 2408).toString(), InputType.TYPE_CLASS_NUMBER)
+        AlertDialog.Builder(this)
+            .setTitle(if (n == null) "添加节点" else "编辑节点")
+            .setView(ll)
+            .setPositiveButton("保存") { _, _ ->
+                val host = hostE.text.toString().trim()
+                val port = portE.text.toString().trim().toIntOrNull() ?: 2408
+                if (host.isEmpty()) {
+                    toast("请填写服务器 IP")
+                    return@setPositiveButton
+                }
+                if (WarpManager.customModeForPort(port) == null) {
+                    toast("端口只支持 2408/1701/500/4500")
+                    return@setPositiveButton
+                }
+                val nn = WarpManager.CustomNode(nameE.text.toString().trim().ifEmpty { host }, host, port)
+                if (index == null) nodes.add(nn) else nodes[index] = nn
+                WarpManager.saveCustomNodes(this, nodes)
+                rebuildCustomNodes()
+                restoreSelection()
+                toast("已保存")
+            }
+            .setNegativeButton("取消", null)
+            .show()
+    }
+
+    private fun showImportDialog() {
+        val e = EditText(this)
+        e.hint = "[Peer]\nEndpoint = 162.159.192.1:2408"
+        e.inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+        e.minLines = 5
+        AlertDialog.Builder(this)
+            .setTitle("导入 WireGuard 配置")
+            .setView(e)
+            .setPositiveButton("导入") { _, _ ->
+                val text = e.text.toString()
+                val m = Regex("(?im)^\\s*Endpoint\\s*=\\s*([^:\\s]+):(\\d+)\\s*$").find(text)
+                val line = text.lineSequence().map { it.trim() }.firstOrNull { it.isNotEmpty() } ?: ""
+                val host = m?.groupValues?.get(1) ?: line.substringBefore(":")
+                val port = m?.groupValues?.get(2)?.toIntOrNull() ?: 2408
+                if (host.isBlank() || WarpManager.customModeForPort(port) == null) {
+                    toast("没找到可用 Endpoint（端口只支持 2408/1701/500/4500）")
+                    return@setPositiveButton
+                }
+                val nodes = WarpManager.customNodes(this).toMutableList()
+                nodes.add(WarpManager.CustomNode("导入节点", host, port))
+                WarpManager.saveCustomNodes(this, nodes)
+                rebuildCustomNodes()
+                restoreSelection()
+                toast("已导入")
+            }
+            .setNegativeButton("取消", null)
+            .show()
     }
 
     private fun waitUntilStopped() {
@@ -218,11 +365,14 @@ class MainActivity : AppCompatActivity() {
             return
         }
         wasRunning = true
-        val label = s.mode?.label ?: "tunnel"
+        val label = if (s.mode?.isCustom == true) WarpManager.customHost(this).ifBlank { "自定义节点" } else s.mode?.label ?: "tunnel"
         binding.statusDetail.text = "↓ ${bytes(s.rx)}    ↑ ${bytes(s.tx)}"
         when {
             // rx counts what came back through the tunnel, so this is real data, not just "up".
-            s.rx > 0 -> setStatus("已连接 ✓ · $label", Tone.GOOD)
+            s.rx > 0 -> {
+                val lat = if (lastLatencyMode?.id == s.mode?.id) lastLatencyMs else null
+                setStatus("已连接 ✓ · $label" + (lat?.let { " · 延迟 ${it}ms" } ?: ""), Tone.GOOD)
+            }
             s.seconds >= 10 && s.tx > 0 ->
                 setStatus("$label 已建立，但没有数据返回。试试「自动」。", Tone.WARN)
             else -> setStatus("连接中 · $label…", Tone.IDLE)
