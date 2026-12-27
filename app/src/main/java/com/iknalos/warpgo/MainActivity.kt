@@ -2,7 +2,10 @@ package com.iknalos.warpgo
 
 import android.content.ClipData
 import android.content.ClipboardManager
+import android.graphics.RenderEffect
+import android.graphics.Shader
 import android.graphics.Typeface
+import android.os.Build
 import android.net.VpnService
 import android.os.Bundle
 import android.text.InputType
@@ -90,6 +93,12 @@ class MainActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityMainBinding.inflate(layoutInflater)
         setContentView(binding.root)
+
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+            binding.bgImage.setRenderEffect(
+                RenderEffect.createBlurEffect(60f, 60f, Shader.TileMode.CLAMP)
+            )
+        }
 
         rebuildCustomNodes()
         restoreSelection()
