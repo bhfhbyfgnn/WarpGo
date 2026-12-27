@@ -127,7 +127,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: WarpGo-apk
-          path: WarpGo.apk
+          path: app/build/outputs/apk/release/app-release.apk
           retention-days: 3
 
   device-test:
